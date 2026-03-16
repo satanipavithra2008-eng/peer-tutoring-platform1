@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Sessions - PeerTutor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #818cf8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #6b7280;
+            --bg-light: #f9fafb;
+            --white: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1);
+            --radius: 12px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-light);
+            color: var(--dark);
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--white);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: var(--dark);
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            width: 200px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .dropdown-menu.active {
+            display: block;
+        }
+
+        .dropdown-menu a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            color: var(--dark);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .dropdown-menu a:hover {
+            background: var(--bg-light);
+        }
+
+        .dropdown-menu hr {
+            border: none;
+            border-top: 1px solid #e5e7eb;
+            margin: 5px 0;
+        }
+
+        .mobile-menu {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .btn-outline {
+            padding: 8px 20px;
+            border: 2px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary {
+            padding: 8px 20px;
+            border: none;
+            background: var(--primary);
+            color: var(--white);
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 40px 0;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            color: var(--dark);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* Session Tabs */
+        .session-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px;
+        }
+
+        .tab {
+            padding: 10px 25px;
+            cursor: pointer;
+            border-radius: 30px;
+            font-weight: 500;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .tab:hover {
+            background: var(--bg-light);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .tab .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: var(--white);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Filters Bar */
+        .filters-bar {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .date-filter {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .date-input {
+            padding: 10px 15px;
+            border: 1px solid #e5e7eb;
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+        }
+
+        .status-filter {
+            display: flex;
+            gap: 10px;
+        }
+
+        .status-filter select {
+            padding: 10px 35px 10px 15px;
+            border: 1px solid #e5e7eb;
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 10px center;
+        }
+
+        .search-filter {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex: 1;
+            max-width: 300px;
+        }
+
+        .search-filter input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #e5e7eb;
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+        }
+
+        /* Sessions Grid */
+        .sessions-grid {
+            display: grid;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        /* Session Card */
+        .session-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            display: grid;
+            grid-template-columns: 200px 1fr auto;
+            position: relative;
+        }
+
+        .session-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .session-card.status-cancelled {
+            opacity: 0.8;
+            background: #fef2f2;
+        }
+
+        .session-card.status-completed {
+            background: #f0fdf4;
+        }
+
+        /* Session Timeline */
+        .session-timeline {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .session-date {
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+
+        .session-month {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .session-time {
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 30px;
+        }
+
+        /* Session Content */
+        .session-content {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .session-subject {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .session-status {
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .status-confirmed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fed7aa;
+            color: #92400e;
+        }
+
+        .status-completed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Participants */
+        .session-participants {
+            display: flex;
+            gap: 30px;
+        }
+
+        .participant {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .participant-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .participant-info h4 {
+            font-size: 1rem;
+            margin-bottom: 2px;
+        }
+
+        .participant-info p {
+            font-size: 0.85rem;
+            color: var(--light);
+        }
+
+        .participant-role {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            background: var(--bg-light);
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        /* Session Details */
+        .session-details {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--light);
+            font-size: 0.95rem;
+        }
+
+        .detail-item i {
+            width: 16px;
+            color: var(--primary);
+        }
+
+        /* Topics */
+        .session-topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .topic-tag {
+            padding: 4px 12px;
+            background: var(--bg-light);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--light);
+        }
+
+        /* Session Actions */
+        .session-actions {
+            padding: 20px;
+            background: var(--bg-light);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 200px;
+            border-left: 1px solid #e5e7eb;
+        }
+
+        .action-btn {
+            padding: 10px;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-join {
+            background: var(--secondary);
+            color: var(--white);
+        }
+
+        .btn-join:hover {
+            background: #0e9f6e;
+        }
+
+        .btn-reschedule {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-reschedule:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-cancel {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-cancel:hover {
+            background: #dc2626;
+        }
+
+        .btn-review {
+            background: var(--warning);
+            color: var(--white);
+        }
+
+        .btn-review:hover {
+            background: #d97706;
+        }
+
+        .btn-message {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-message:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--light);
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: var(--light);
+            margin-bottom: 25px;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 40px;
+        }
+
+        .page-item {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 1px solid #e5e7eb;
+            background: var(--white);
+        }
+
+        .page-item:hover,
+        .page-item.active {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: var(--white);
+        }
+
+        .modal-header h2 {
+            font-size: 1.3rem;
+        }
+
+        .close {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--light);
+        }
+
+        .close:hover {
+            color: var(--dark);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            position: sticky;
+            bottom: 0;
+            background: var(--white);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e5e7eb;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Review Stars */
+        .review-stars {
+            display: flex;
+            gap: 5px;
+            font-size: 1.5rem;
+            color: #d1d5db;
+            margin: 15px 0;
+        }
+
+        .review-stars i {
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .review-stars i.active,
+        .review-stars i:hover {
+            color: #fbbf24;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .session-card {
+                grid-template-columns: 150px 1fr;
+            }
+
+            .session-actions {
+                grid-column: span 2;
+                flex-direction: row;
+                justify-content: flex-end;
+                border-left: none;
+                border-top: 1px solid #e5e7eb;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 80px;
+                left: 0;
+                width: 100%;
+                background: var(--white);
+                flex-direction: column;
+                padding: 20px;
+                box-shadow: var(--shadow);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .mobile-menu {
+                display: block;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filters-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-filter {
+                max-width: none;
+            }
+
+            .session-card {
+                grid-template-columns: 1fr;
+            }
+
+            .session-timeline {
+                flex-direction: row;
+                justify-content: space-around;
+                padding: 15px;
+            }
+
+            .session-actions {
+                grid-column: span 1;
+                flex-direction: column;
+            }
+
+            .session-participants {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">Peer<span>Tutor</span></a>
+            <div class="nav-links" id="navLinks">
+                <a href="index.html">Home</a>
+                <a href="find-tutors.html">Find Tutors</a>
+                <a href="sessions.html" class="active">My Sessions</a>
+                <a href="dashboard.html">Dashboard</a>
+                <div class="user-menu" onclick="toggleDropdown()">
+                    <div class="user-avatar" id="userAvatar">JD</div>
+                    <i class="fas fa-chevron-down"></i>
+                    <div class="dropdown-menu" id="dropdownMenu">
+                        <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+                        <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+                        <hr>
+                        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+            </div>
+            <div class="mobile-menu" onclick="toggleMenu()">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>My Sessions</h1>
+            <div class="header-actions">
+                <a href="find-tutors.html" class="btn-primary">
+                    <i class="fas fa-plus"></i> Book New Session
+                </a>
+            </div>
+        </div>
+
+        <!-- Session Tabs -->
+        <div class="session-tabs">
+            <div class="tab active" onclick="switchTab('all')">All Sessions</div>
+            <div class="tab" onclick="switchTab('upcoming')">
+                Upcoming
+                <span class="badge" id="upcomingCount">3</span>
+            </div>
+            <div class="tab" onclick="switchTab('pending')">
+                Pending
+                <span class="badge" id="pendingCount">1</span>
+            </div>
+            <div class="tab" onclick="switchTab('completed')">Completed</div>
+            <div class="tab" onclick="switchTab('cancelled')">Cancelled</div>
+        </div>
+
+        <!-- Filters Bar -->
+        <div class="filters-bar">
+            <div class="date-filter">
+                <input type="date" class="date-input" id="startDate" onchange="filterSessions()">
+                <span>to</span>
+                <input type="date" class="date-input" id="endDate" onchange="filterSessions()">
+            </div>
+            <div class="status-filter">
+                <select id="statusFilter" onchange="filterSessions()">
+                    <option value="all">All Status</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="pending">Pending</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+            <div class="search-filter">
+                <input type="text" id="searchInput" placeholder="Search sessions..." onkeyup="filterSessions()">
+                <i class="fas fa-search"></i>
+            </div>
+        </div>
+
+        <!-- Sessions Grid -->
+        <div class="sessions-grid" id="sessionsGrid">
+            <!-- Sessions loaded via JavaScript -->
+        </div>
+
+        <!-- Empty State (hidden by default) -->
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <i class="fas fa-calendar-times"></i>
+            <h3>No Sessions Found</h3>
+            <p>You don't have any sessions in this category yet.</p>
+            <a href="find-tutors.html" class="btn-primary">Find a Tutor</a>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination">
+            <!-- Pagination loaded via JavaScript -->
+        </div>
+    </div>
+
+    <!-- Reschedule Modal -->
+    <div id="rescheduleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Reschedule Session</h2>
+                <span class="close" onclick="closeModal('reschedule')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="rescheduleForm">
+                    <div class="form-group">
+                        <label for="newDate">New Date</label>
+                        <input type="date" id="newDate" required min="">
+                    </div>
+                    <div class="form-group">
+                        <label for="newTime">New Time</label>
+                        <input type="time" id="newTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="rescheduleReason">Reason for rescheduling (optional)</label>
+                        <textarea id="rescheduleReason" placeholder="Let your tutor know why you need to reschedule..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-outline" onclick="closeModal('reschedule')">Cancel</button>
+                <button class="btn-primary" onclick="submitReschedule()">Confirm Reschedule</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cancel Modal -->
+    <div id="cancelModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Cancel Session</h2>
+                <span class="close" onclick="closeModal('cancel')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel this session?</p>
+                <div class="form-group">
+                    <label for="cancelReason">Reason for cancellation (optional)</label>
+                    <textarea id="cancelReason" placeholder="Please let us know why you're cancelling..."></textarea>
+                </div>
+                <p style="color: var(--danger); margin-top: 10px; font-size: 0.9rem;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Cancellations within 24 hours may affect your account standing.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-outline" onclick="closeModal('cancel')">Go Back</button>
+                <button class="btn-cancel" onclick="confirmCancel()">Yes, Cancel Session</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Modal -->
+    <div id="reviewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Rate Your Session</h2>
+                <span class="close" onclick="closeModal('review')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <img id="reviewTutorAvatar" src="" alt="Tutor" style="width: 80px; height: 80px; border-radius: 50%; margin-bottom: 10px;">
+                    <h3 id="reviewTutorName"></h3>
+                    <p id="reviewSubject"></p>
+                </div>
+                
+                <div class="review-stars" id="reviewStars">
+                    <i class="far fa-star" onclick="setRating(1)"></i>
+                    <i class="far fa-star" onclick="setRating(2)"></i>
+                    <i class="far fa-star" onclick="setRating(3)"></i>
+                    <i class="far fa-star" onclick="setRating(4)"></i>
+                    <i class="far fa-star" onclick="setRating(5)"></i>
+                </div>
+
+                <div class="form-group">
+                    <label for="reviewComment">Write your review</label>
+                    <textarea id="reviewComment" placeholder="Share your experience with this tutor..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-outline" onclick="closeModal('review')">Later</button>
+                <button class="btn-primary" onclick="submitReview()">Submit Review</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <script>
+        // Sample sessions data
+        const sessions = [
+            {
+                id: 1,
+                subject: "Calculus II",
+                topic: "Integration Techniques",
+                date: "2024-03-15",
+                time: "14:00",
+                duration: 60,
+                status: "confirmed",
+                type: "online",
+                tutor: {
+                    id: 101,
+                    name: "Dr. Sarah Chen",
+                    avatar: "SC",
+                    email: "sarah.chen@university.edu"
+                },
+                student: {
+                    id: 201,
+                    name: "John Doe",
+                    avatar: "JD",
+                    email: "john.doe@university.edu"
+                },
+                meetingLink: "https://meet.google.com/abc-defg-hij",
+                notes: "Review integration by parts and trigonometric substitution",
+                materials: ["practice_problems.pdf", "formula_sheet.pdf"]
+            },
+            {
+                id: 2,
+                subject: "Python Programming",
+                topic: "Data Structures",
+                date: "2024-03-17",
+                time: "16:30",
+                duration: 90,
+                status: "pending",
+                type: "online",
+                tutor: {
+                    id: 102,
+                    name: "James Wilson",
+                    avatar: "JW",
+                    email: "j.wilson@university.edu"
+                },
+                student: {
+                    id: 201,
+                    name: "John Doe",
+                    avatar: "JD",
+                    email: "john.doe@university.edu"
+                },
+                meetingLink: null,
+                notes: "Cover lists, stacks, queues, and basic algorithms"
+            },
+            {
+                id: 3,
+                subject: "Organic Chemistry",
+                topic: "Reaction Mechanisms",
+                date: "2024-03-10",
+                time: "11:00",
+                duration: 60,
+                status: "completed",
+                type: "in-person",
+                tutor: {
+                    id: 103,
+                    name: "Emily Rodriguez",
+                    avatar: "ER",
+                    email: "e.rodriguez@university.edu"
+                },
+                student: {
+                    id: 201,
+                    name: "John Doe",
+                    avatar: "JD",
+                    email: "john.doe@university.edu"
+                },
+                meetingLink: null,
+                notes: "Reviewed SN1/SN2 reactions",
+                location: "Library Room 204"
+            },
+            {
+                id: 4,
+                subject: "Physics",
+                topic: "Quantum Mechanics",
+                date: "2024-03-05",
+                time: "15:00",
+                duration: 90,
+                status: "cancelled",
+                type: "online",
+                tutor: {
+                    id: 104,
+                    name: "Prof. Alan Turing",
+                    avatar: "AT",
+                    email: "a.turing@university.edu"
+                },
+                student: {
+                    id: 201,
+                    name: "John Doe",
+                    avatar: "JD",
+                    email: "john.doe@university.edu"
+                },
+                meetingLink: null,
+                notes: "Introduction to wave functions"
+            },
+            {
+                id: 5,
+                subject: "Linear Algebra",
+                topic: "Eigenvalues",
+                date: "2024-03-20",
+                time: "13:00",
+                duration: 60,
+                status: "confirmed",
+                type: "online",
+                tutor: {
+                    id: 105,
+                    name: "Maria Garcia",
+                    avatar: "MG",
+                    email: "m.garcia@university.edu"
+                },
+                student: {
+                    id: 201,
+                    name: "John Doe",
+                    avatar: "JD",
+                    email: "john.doe@university.edu"
+                },
+                meetingLink: "https://zoom.us/j/123456789",
+                notes: "Eigenvalues and eigenvectors"
+            },
+            {
+                id: 6,
+                subject: "English Literature",
+                topic: "Shakespeare Analysis",
+                date: "2024-03-12",
+                time: "10:00",
+                duration: 60,
+                status: "completed",
+                type: "online",
+                tutor: {
+                    id: 106,
+                    name: "Dr. Lisa Park",
+                    avatar: "LP",
+                    email: "l.park@university.edu"
+                },
+                student: {
+                    id: 201,
+                    name: "John Doe",
+                    avatar: "JD",
+                    email: "john.doe@university.edu"
+                },
+                meetingLink: "https://meet.google.com/xyz-uvw",
+                notes: "Analyzed Hamlet Act 3"
+            }
+        ];
+
+        // Current user (in real app, this would come from auth)
+        const currentUser = {
+            id: 201,
+            name: "John Doe",
+            avatar: "JD",
+            role: "student"
+        };
+
+        let currentTab = 'all';
+        let currentPage = 1;
+        const sessionsPerPage = 5;
+        let currentRating = 0;
+        let selectedSessionId = null;
+
+        // Load sessions on page load
+        window.onload = function() {
+            loadUserData();
+            loadSessions();
+            updateCounts();
+        };
+
+        // Load user data
+        function loadUserData() {
+            const userData = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user'));
+            if (userData) {
+                document.getElementById('userAvatar').textContent = 
+                    userData.name.split(' ').map(n => n[0]).join('').toUpperCase();
+            }
+        }
+
+        // Load sessions with filters
+        function loadSessions() {
+            const sessionsGrid = document.getElementById('sessionsGrid');
+            const emptyState = document.getElementById('emptyState');
+            
+            // Filter sessions
+            let filteredSessions = filterSessionsData();
+            
+            // Paginate
+            const start = (currentPage - 1) * sessionsPerPage;
+            const paginatedSessions = filteredSessions.slice(start, start + sessionsPerPage);
+            
+            if (paginatedSessions.length === 0) {
+                sessionsGrid.innerHTML = '';
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+                sessionsGrid.innerHTML = paginatedSessions.map(session => createSessionCard(session)).join('');
+            }
+            
+            // Update pagination
+            updatePagination(filteredSessions.length);
+        }
+
+        // Filter sessions data
+        function filterSessionsData() {
+            let filtered = [...sessions];
+            
+            // Filter by tab
+            if (currentTab !== 'all') {
+                filtered = filtered.filter(s => s.status === currentTab);
+            }
+            
+            // Filter by date range
+            const startDate = document.getElementById('startDate')?.value;
+            const endDate = document.getElementById('endDate')?.value;
+            
+            if (startDate) {
+                filtered = filtered.filter(s => s.date >= startDate);
+            }
+            if (endDate) {
+                filtered = filtered.filter(s => s.date <= endDate);
+            }
+            
+            // Filter by status
+            const statusFilter = document.getElementById('statusFilter')?.value;
+            if (statusFilter && statusFilter !== 'all') {
+                filtered = filtered.filter(s => s.status === statusFilter);
+            }
+            
+            // Filter by search
+            const searchTerm = document.getElementById('searchInput')?.value.toLowerCase();
+            if (searchTerm) {
+                filtered = filtered.filter(s => 
+                    s.subject.toLowerCase

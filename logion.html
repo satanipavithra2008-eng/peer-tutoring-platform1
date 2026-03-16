@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - PeerTutor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #10b981;
+            --dark: #1f2937;
+            --light: #6b7280;
+            --bg-light: #f3f4f6;
+            --white: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1);
+            --radius: 12px;
+            --error: #ef4444;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--white);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Left Panel - Branding */
+        .brand-panel {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            padding: 60px 40px;
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .brand-logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+        }
+
+        .brand-logo span {
+            color: rgba(255,255,255,0.9);
+            font-weight: 300;
+        }
+
+        .brand-content h2 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+
+        .brand-content p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .features {
+            list-style: none;
+        }
+
+        .features li {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        .features li i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .testimonial {
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: var(--radius);
+            backdrop-filter: blur(10px);
+        }
+
+        .testimonial p {
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .testimonial-author img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Right Panel - Login Form */
+        .form-panel {
+            padding: 60px 40px;
+            background: var(--white);
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .form-header h2 {
+            font-size: 2rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .form-header p {
+            color: var(--light);
+        }
+
+        .form-header p a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .form-header p a:hover {
+            text-decoration: underline;
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 15px 20px;
+            border-radius: var(--radius);
+            margin-bottom: 25px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+        }
+
+        .alert.show {
+            display: flex;
+        }
+
+        .alert.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .alert.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert i {
+            font-size: 1.1rem;
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            color: var(--light);
+            font-size: 1rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 20px 14px 45px;
+            border: 2px solid #e5e7eb;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .input-group input.error {
+            border-color: var(--error);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            cursor: pointer;
+            color: var(--light);
+            font-size: 1rem;
+        }
+
+        .toggle-password:hover {
+            color: var(--primary);
+        }
+
+        /* Form Options */
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .remember-me input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .forgot-password {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+
+        /* Buttons */
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 25px;
+        }
+
+        .btn-login:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* Social Login */
+        .social-login {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .social-login p {
+            color: var(--light);
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .social-login p::before,
+        .social-login p::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 30%;
+            height: 1px;
+            background: #e5e7eb;
+        }
+
+        .social-login p::before {
+            left: 0;
+        }
+
+        .social-login p::after {
+            right: 0;
+        }
+
+        .social-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn-social {
+            width: 50px;
+            height: 50px;
+            border: 2px solid #e5e7eb;
+            background: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.2rem;
+            color: var(--light);
+        }
+
+        .btn-social:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        /* Signup Link */
+        .signup-link {
+            text-align: center;
+            color: var(--light);
+        }
+
+        .signup-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .brand-panel {
+                display: none;
+            }
+
+            .form-panel {
+                padding: 40px 30px;
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: var(--white);
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Brand Panel -->
+        <div class="brand-panel">
+            <div class="brand-logo">
+                Peer<span>Tutor</span>
+            </div>
+            
+            <div class="brand-content">
+                <h2>Welcome back to PeerTutor</h2>
+                <p>Connect with top student tutors and excel in your courses</p>
+                
+                <ul class="features">
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        <span>500+ qualified student tutors</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        <span>50+ subjects available</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        <span>Flexible scheduling</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        <span>Free for basic tutoring</span>
+                    </li>
+                </ul>
+
+                <div class="testimonial">
+                    <p>"PeerTutor helped me raise my GPA from 2.8 to 3.5. The tutors are amazing!"</p>
+                    <div class="testimonial-author">
+                        <img src="https://randomuser.me/api/portraits/women/45.jpg" alt="Student">
+                        <div>
+                            <strong>Sarah Johnson</strong>
+                            <div style="font-size: 0.85rem; opacity: 0.8;">Computer Science</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Login Form Panel -->
+        <div class="form-panel">
+            <div class="form-header">
+                <h2>Login to Your Account</h2>
+                <p>New here? <a href="signup.html">Create an account</a></p>
+            </div>
+
+            <!-- Alert Message -->
+            <div id="alertMessage" class="alert">
+                <i class="fas"></i>
+                <span id="alertText"></span>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm">
+                <!-- Email -->
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <div class="input-group">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" 
+                               id="email" 
+                               placeholder="you@university.edu"
+                               value=""
+                               required>
+                    </div>
+                    <div class="error-message" id="emailError" style="color: var(--error); font-size: 0.85rem; margin-top: 5px; display: none;"></div>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-group">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" 
+                               id="password" 
+                               placeholder="Enter your password"
+                               required>
+                        <i class="fas fa-eye toggle-password" onclick="togglePassword()"></i>
+                    </div>
+                    <div class="error-message" id="passwordError" style="color: var(--error); font-size: 0.85rem; margin-top: 5px; display: none;"></div>
+                </div>
+
+                <!-- Form Options -->
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox" id="rememberMe">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="#" class="forgot-password" onclick="showForgotPassword()">Forgot Password?</a>
+                </div>
+
+                <!-- Login Button -->
+                <button type="submit" class="btn-login" id="loginButton">
+                    <span id="buttonText">Login</span>
+                    <span id="buttonSpinner" style="display: none;">
+                        <span class="spinner"></span> Logging in...
+                    </span>
+                </button>
+
+                <!-- Social Login -->
+                <div class="social-login">
+                    <p>or continue with</p>
+                    <div class="social-buttons">
+                        <button type="button" class="btn-social" onclick="socialLogin('google')">
+                            <i class="fab fa-google"></i>
+                        </button>
+                        <button type="button" class="btn-social" onclick="socialLogin('github')">
+                            <i class="fab fa-github"></i>
+                        </button>
+                        <button type="button" class="btn-social" onclick="socialLogin('facebook')">
+                            <i class="fab fa-facebook-f"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sign Up Link (Mobile) -->
+                <div class="signup-link" style="display: none;">
+                    Don't have an account? <a href="signup.html">Sign up</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <script>
+        // Sample user database (in real app, this would be on server)
+        const users = [
+            {
+                email: "student@university.edu",
+                password: "student123",
+                name: "John Student",
+                role: "student"
+            },
+            {
+                email: "tutor@university.edu",
+                password: "tutor123",
+                name: "Jane Tutor",
+                role: "tutor"
+            },
+            {
+                email: "demo@peertutor.com",
+                password: "demo123",
+                name: "Demo User",
+                role: "student"
+            }
+        ];
+
+        // Toggle password visibility
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.querySelector('.toggle-password');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        // Show alert message
+        function showAlert(type, message) {
+            const alert = document.getElementById('alertMessage');
+            const icon = alert.querySelector('.fas');
+            const text = document.getElementById('alertText');
+            
+            alert.className = `alert ${type} show`;
+            
+            if (type === 'error') {
+                icon.className = 'fas fa-exclamation-circle';
+            } else if (type === 'success') {
+                icon.className = 'fas fa-check-circle';
+            }
+            
+            text.textContent = message;
+            
+            // Auto hide after 5 seconds for success
+            if (type === 'success') {
+                setTimeout(() => {
+                    alert.classList.remove('show');
+                }, 5000);
+            }
+        }
+
+        // Hide alert
+        function hideAlert() {
+            const alert = document.getElementById('alertMessage');
+            alert.classList.remove('show');
+        }
+
+        // Validate email
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        // Show field error
+        function showFieldError(fieldId, message) {
+            const errorDiv = document.getElementById(fieldId + 'Error');
+            const input = document.getElementById(fieldId);
+            
+            if (errorDiv) {
+                errorDiv.textContent = message;
+                errorDiv.style.display = 'block';
+                input.classList.add('error');
+            }
+        }
+
+        // Clear field error
+        function clearFieldError(fieldId) {
+            const errorDiv = document.getElementById(fieldId + 'Error');
+            const input = document.getElementById(fieldId);
+            
+            if (errorDiv) {
+                errorDiv.style.display = 'none';
+                input.classList.remove('error');
+            }
+        }
+
+        // Clear all errors
+        function clearAllErrors() {
+            clearFieldError('email');
+            clearFieldError('password');
+            hideAlert();
+        }
+
+        // Set loading state
+        function setLoading(isLoading) {
+            const loginButton = document.getElementById('loginButton');
+            const buttonText = document.getElementById('buttonText');
+            const buttonSpinner = document.getElementById('buttonSpinner');
+            
+            if (isLoading) {
+                loginButton.disabled = true;
+                buttonText.style.display = 'none';
+                buttonSpinner.style.display = 'inline-block';
+            } else {
+                loginButton.disabled = false;
+                buttonText.style.display = 'inline-block';
+                buttonSpinner.style.display = 'none';
+            }
+        }
+
+        // Handle login form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Clear previous errors
+            clearAllErrors();
+            
+            // Get form values
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+            
+            // Validate email
+            if (!email) {
+                showFieldError('email', 'Email is required');
+                showAlert('error', 'Please enter your email address');
+                return;
+            }
+            
+            if (!validateEmail(email)) {
+                showFieldError('email', 'Please enter a valid email address');
+                showAlert('error', 'Invalid email format');
+                return;
+            }
+            
+            // Validate password
+            if (!password) {
+                showFieldError('password', 'Password is required');
+                showAlert('error', 'Please enter your password');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showFieldError('password', 'Password must be at least 6 characters');
+                showAlert('error', 'Invalid password length');
+                return;
+            }
+            
+            // Show loading state
+            setLoading(true);
+            
+            // Simulate API call delay
+            setTimeout(() => {
+                // Check credentials (in real app, this would be server-side)
+                const user = users.find(u => u.email === email && u.password === password);
+                
+                if (user) {
+                    // Login successful
+                    showAlert('success', 'Login successful! Redirecting...');
+                    
+                    // Store user session (in real app, use proper session management)
+                    const userData = {
+                        email: user.email,
+                        name: user.name,
+                        role: user.role,
+                        loggedIn: true,
+                        timestamp: new Date().getTime()
+                    };
+                    
+                    if (rememberMe) {
+                        localStorage.setItem('user', JSON.stringify(userData));
+                    } else {
+                        sessionStorage.setItem('user', JSON.stringify(userData));
+                    }
+                    
+                    // Redirect after delay
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+                    
+                } else {
+                    // Login failed
+                    setLoading(false);
+                    showFieldError('password', 'Invalid email or password');
+                    showAlert('error', 'Invalid email or password. Try demo@peertutor.com / demo123');
+                }
+            }, 1500);
+        });
+
+        // Social login handler
+        function socialLogin(provider) {
+            showAlert('success', `Connecting to ${provider}...`);
+            
+            setTimeout(() => {
+                // Simulate successful social login
+                const userData = {
+                    email: `user@${provider}.com`,
+                    name: `${provider.charAt(0).toUpperCase() + provider.slice(1)} User`,
+                    role: 'student',
+                    loggedIn: true
+                };
+                
+                sessionStorage.setItem('user', JSON.stringify(userData));
+                window.location.href = 'dashboard.html';
+            }, 1500);
+        }
+
+        // Forgot password handler
+        function showForgotPassword() {
+            const email = document.getElementById('email').value.trim();
+            
+            if (email && validateEmail(email)) {
+                showAlert('success', `Password reset link sent to ${email}`);
+            } else {
+                showAlert('error', 'Please enter your email address first');
+                document.getElementById('email').focus();
+            }
+        }
+
+        // Check if already logged in
+        function checkLoggedIn() {
+            const user = localStorage.getItem('user') || sessionStorage.getItem('user');
+            if (user) {
+                // Already logged in, redirect to dashboard
+                window.location.href = 'dashboard.html';
+            }
+        }
+
+        // Add demo credentials
+        function fillDemoCredentials() {
+            document.getElementById('email').value = 'demo@peertutor.com';
+            document.getElementById('password').value = 'demo123';
+            document.getElementById('rememberMe').checked = true;
+            
+            // Highlight the fields briefly
+            ['email', 'password'].forEach(id => {
+                const input = document.getElementById(id);
+                input.style.transition = 'background-color 0.3s';
+                input.style.backgroundColor = '#d1fae5';
+                setTimeout(() => {
+                    input.style.backgroundColor = '';
+                }, 500);
+            });
+        }
+
+        // Clear input errors on focus
+        document.getElementById('email').addEventListener('focus', () => clearFieldError('email'));
+        document.getElementById('password').addEventListener('focus', () => clearFieldError('password'));
+
+        // Initialize on page load
+        window.onload = function() {
+            checkLoggedIn();
+            
+            // Check for demo parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('demo') === 'true') {
+                fillDemoCredentials();
+                showAlert('info', 'Demo credentials loaded. Click Login to continue.');
+            }
+        };
+
+        // Handle Enter key
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1071 @@
+v
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - PeerTutor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #818cf8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #6b7280;
+            --bg-light: #f9fafb;
+            --white: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1);
+            --radius: 12px;
+            --sidebar-width: 280px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-light);
+            color: var(--dark);
+        }
+
+        /* Dashboard Layout */
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--white);
+            box-shadow: var(--shadow);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s;
+        }
+
+        .sidebar-header {
+            padding: 30px 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: var(--dark);
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .user-details h4 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .user-details p {
+            font-size: 0.85rem;
+            color: var(--light);
+        }
+
+        .user-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            background: var(--primary-light);
+            color: var(--white);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            margin-top: 3px;
+        }
+
+        /* Navigation */
+        .sidebar-nav {
+            padding: 20px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: var(--light);
+            text-decoration: none;
+            border-radius: var(--radius);
+            transition: all 0.3s;
+            margin-bottom: 5px;
+        }
+
+        .nav-item i {
+            width: 20px;
+            font-size: 1.1rem;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-light);
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .nav-item.active:hover {
+            background: var(--primary-dark);
+        }
+
+        .nav-divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 20px 0;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: var(--white);
+            padding: 15px 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .page-title h1 {
+            font-size: 1.8rem;
+            color: var(--dark);
+        }
+
+        .page-title p {
+            color: var(--light);
+            font-size: 0.9rem;
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: var(--bg-light);
+            border-radius: 40px;
+            padding: 8px 20px;
+        }
+
+        .search-bar i {
+            color: var(--light);
+            margin-right: 10px;
+        }
+
+        .search-bar input {
+            border: none;
+            background: none;
+            outline: none;
+            width: 200px;
+        }
+
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: var(--white);
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-info h3 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-info p {
+            color: var(--light);
+            font-size: 0.9rem;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--bg-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.8rem;
+        }
+
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            font-size: 1.4rem;
+        }
+
+        .view-all {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* Upcoming Sessions */
+        .sessions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .session-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            gap: 20px;
+            transition: all 0.3s;
+        }
+
+        .session-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .session-time {
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .session-time .date {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .session-time .month {
+            font-size: 0.85rem;
+            color: var(--light);
+        }
+
+        .session-time .time {
+            font-size: 0.85rem;
+            background: var(--bg-light);
+            padding: 3px 8px;
+            border-radius: 20px;
+            margin-top: 5px;
+        }
+
+        .session-details {
+            flex: 1;
+        }
+
+        .session-subject {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .session-tutor {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--light);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .session-tutor img {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .session-status {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-confirmed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fed7aa;
+            color: #92400e;
+        }
+
+        .session-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-small {
+            padding: 6px 15px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .btn-primary-small {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary-small:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-outline-small {
+            border: 1px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+        }
+
+        .btn-outline-small:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        /* Messages */
+        .messages-list {
+            background: var(--white);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .message-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .message-item:hover {
+            background: var(--bg-light);
+        }
+
+        .message-item.unread {
+            background: #eef2ff;
+        }
+
+        .message-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .message-content {
+            flex: 1;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .message-sender {
+            font-weight: 600;
+        }
+
+        .message-time {
+            font-size: 0.8rem;
+            color: var(--light);
+        }
+
+        .message-preview {
+            color: var(--light);
+            font-size: 0.9rem;
+        }
+
+        .message-badge {
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+
+        /* Tutor Applications (for admin) */
+        .applications-list {
+            background: var(--white);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .application-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .application-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .application-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .application-details h4 {
+            margin-bottom: 5px;
+        }
+
+        .application-details p {
+            color: var(--light);
+            font-size: 0.9rem;
+        }
+
+        .application-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-accept {
+            padding: 8px 20px;
+            background: var(--secondary);
+            color: var(--white);
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .btn-reject {
+            padding: 8px 20px;
+            background: var(--danger);
+            color: var(--white);
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                z-index: 1000;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .search-bar input {
+                width: 150px;
+            }
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            color: var(--white);
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            z-index: 1001;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-toggle {
+                display: flex;
+            }
+        }
+
+        /* Loading States */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="index.html" class="logo">Peer<span>Tutor</span></a>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">JD</div>
+                    <div class="user-details">
+                        <h4 id="userName">John Doe</h4>
+                        <p id="userEmail">john@university.edu</p>
+                        <span class="user-badge" id="userRole">Student</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" onclick="setActive(this)">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" onclick="setActive(this)">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>My Sessions</span>
+                </a>
+                <a href="#" class="nav-item" onclick="setActive(this)">
+                    <i class="fas fa-search"></i>
+                    <span>Find Tutors</span>
+                </a>
+                <a href="#" class="nav-item" onclick="setActive(this)">
+                    <i class="fas fa-comments"></i>
+                    <span>Messages</span>
+                    <span class="notification-badge" style="position: static; margin-left: auto;">3</span>
+                </a>
+                <a href="#" class="nav-item" onclick="setActive(this)">
+                    <i class="fas fa-star"></i>
+                    <span>Reviews</span>
+                </a>
+
+                <div class="nav-divider"></div>
+
+                <a href="#" class="nav-item" onclick="setActive(this)">
+                    <i class="fas fa-user"></i>
+                    <span>My Profile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="setActive(this)">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showNotification('Logged out successfully')">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Mobile Menu Toggle -->
+        <div class="mobile-menu-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1>Dashboard</h1>
+                    <p>Welcome back, <span id="welcomeName">John</span>! Here's your learning overview.</p>
+                </div>
+                <div class="top-bar-actions">
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search tutors...">
+                    </div>
+                    <div class="notification-icon" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="totalSessions">12</h3>
+                        <p>Total Sessions</p>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="hoursLearned">24</h3>
+                        <p>Hours Learned</p>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="subjectsCount">4</h3>
+                        <p>Subjects</p>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="averageRating">4.8</h3>
+                        <p>Average Rating</p>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming Sessions -->
+            <div class="section-header">
+                <h2>Upcoming Sessions</h2>
+                <a href="#" class="view-all" onclick="showNotification('View all sessions')">View All</a>
+            </div>
+
+            <div class="sessions-grid" id="upcomingSessions">
+                <!-- Sessions loaded via JavaScript -->
+            </div>
+
+            <!-- Recent Messages -->
+            <div class="section-header">
+                <h2>Recent Messages</h2>
+                <a href="#" class="view-all" onclick="showNotification('View all messages')">View All</a>
+            </div>
+
+            <div class="messages-list" id="recentMessages">
+                <!-- Messages loaded via JavaScript -->
+            </div>
+
+            <!-- Tutor Applications (shown only for tutors/admin) -->
+            <div id="applicationsSection" style="display: none;">
+                <div class="section-header">
+                    <h2>Tutor Applications</h2>
+                    <a href="#" class="view-all" onclick="showNotification('View all applications')">View All</a>
+                </div>
+
+                <div class="applications-list" id="applicationsList">
+                    <!-- Applications loaded via JavaScript -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <script>
+        // Sample data
+        const sessions = [
+            {
+                id: 1,
+                subject: "Calculus II",
+                tutor: "Dr. Sarah Chen",
+                tutorAvatar: "https://randomuser.me/api/portraits/women/45.jpg",
+                date: "15",
+                month: "MAR",
+                time: "2:00 PM",
+                status: "confirmed",
+                topic: "Integration techniques"
+            },
+            {
+                id: 2,
+                subject: "Python Programming",
+                tutor: "James Wilson",
+                tutorAvatar: "https://randomuser.me/api/portraits/men/46.jpg",
+                date: "17",
+                month: "MAR",
+                time: "4:30 PM",
+                status: "pending",
+                topic: "Data structures"
+            },
+            {
+                id: 3,
+                subject: "Organic Chemistry",
+                tutor: "Emily Rodriguez",
+                tutorAvatar: "https://randomuser.me/api/portraits/women/47.jpg",
+                date: "19",
+                month: "MAR",
+                time: "11:00 AM",
+                status: "confirmed",
+                topic: "Reaction mechanisms"
+            }
+        ];
+
+        const messages = [
+            {
+                id: 1,
+                sender: "Dr. Sarah Chen",
+                avatar: "SC",
+                preview: "Looking forward to our calculus session tomorrow...",
+                time: "5 min ago",
+                unread: true
+            },
+            {
+                id: 2,
+                sender: "James Wilson",
+                avatar: "JW",
+                preview: "Can we reschedule to 3 PM?",
+                time: "2 hours ago",
+                unread: true
+            },
+            {
+                id: 3,
+                sender: "Emily Rodriguez",
+                avatar: "ER",
+                preview: "Here are the practice problems for our next session...",
+                time: "1 day ago",
+                unread: false
+            },
+            {
+                id: 4,
+                sender: "Support Team",
+                avatar: "ST",
+                preview: "Welcome to PeerTutor! Here's how to get started...",
+                time: "2 days ago",
+                unread: false
+            }
+        ];
+
+        const applications = [
+            {
+                id: 1,
+                name: "Michael Chen",
+                subject: "Physics",
+                qualifications: "PhD Candidate - Quantum Physics",
+                appliedDate: "2 days ago"
+            },
+            {
+                id: 2,
+                name: "Lisa Park",
+                subject: "Computer Science",
+                qualifications: "Software Engineer, 5 years exp",
+                appliedDate: "3 days ago"
+            }
+        ];
+
+        // Load user data from storage
+        function loadUserData() {
+            const userData = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user'));
+            
+            if (userData) {
+                document.getElementById('userName').textContent = userData.name;
+                document.getElementById('userEmail').textContent = userData.email;
+                document.getElementById('userRole').textContent = 
+                    userData.role.charAt(0).toUpperCase() + userData.role.slice(1);
+                document.getElementById('welcomeName').textContent = userData.name.split(' ')[0];
+                
+                // Set avatar initials
+                const initials = userData.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                document.getElementById('userAvatar').textContent = initials;
+                
+                // Show applications section only for tutors/admins
+                if (userData.role === 'tutor' || userData.role === 'admin') {
+                    document.getElementById('applicationsSection').style.display = 'block';
+                }
+            } else {
+                // Redirect to login if no user data
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Load upcoming sessions
+        function loadSessions() {
+            const sessionsContainer = document.getElementById('upcomingSessions');
+            sessionsContainer.innerHTML = sessions.map(session => `
+                <div class="session-card">
+                    <div class="session-time">
+                        <div class="date">${session.date}</div>
+                        <div class="month">${session.month}</div>
+                        <div class="time">${session.time}</div>
+                    </div>
+                    <div class="session-details">
+                        <div class="session-subject">${session.subject}</div>
+                        <div class="session-tutor">
+                            <img src="${session.tutorAvatar}" alt="${session.tutor}">
+                            <span>${session.tutor}</span>
+                        </div>
+                        <div class="session-topic">${session.topic}</div>
+                        <div class="session-status status-${session.status}">
+                            ${session.status.charAt(0).toUpperCase() + session.status.slice(1)}
+                        </div>
+                        <div class="session-actions">
+                            <button class="btn-small btn-primary-small" onclick="joinSession(${session.id})">
+                                <i class="fas fa-video"></i> Join
+                            </button>
+                            <button class="btn-small btn-outline-small" onclick="rescheduleSession(${session.id})">
+                                Reschedule
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Load recent messages
+        function loadMessages() {
+            const messagesContainer = document.getElementById('recentMessages');
+            messagesContainer.innerHTML = messages.map(msg => `
+                <div class="message-item ${msg.unread ? 'unread' : ''}" onclick="openMessage(${msg.id})">
+                    <div class="message-avatar">${msg.avatar}</div>
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="message-sender">${msg.sender}</span>
+                            <span class="message-time">${msg.time}</span>
+                        </div>
+                        <div class="message-preview">${msg.preview}</div>
+                    </div>
+                    ${msg.unread ? '<div class="message-badge"></div>' : ''}
+                </div>
+            `).join('');
+        }
+
+        // Load applications
+        function loadApplications() {
+            const applicationsContainer = document.getElementById('applicationsList');
+            applicationsContainer.innerHTML = applications.map(app => `
+                <div class="application-item">
+                    <div class="application-info">
+                        <div class="application-avatar">${app.name.split(' ').map(n => n[0]).join('')}</div>
+                        <div class="application-details">
+                            <h4>${app.name}</h4>
+                            <p><strong>${app.subject}</strong> - ${app.qualifications}</p>
+                            <p>Applied ${app.appliedDate}</p>
+                        </div>
+                    </div>
+                    <div class="application-actions">
+                        <button class="btn-accept" onclick="handleApplication(${app.id}, 'accept')">
+                            <i class="fas fa-check"></i> Accept
+                        </button>
+                        <button class="btn-reject" onclick="handleApplication(${app.id}, 'reject')">
+                            <i class="fas fa-times"></i> Reject
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Set active navigation item
+        function setActive(element) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+
+        // Toggle sidebar on mobile
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // Join session
+        function joinSession(sessionId) {
+            const session = sessions.find(s => s.id === sessionId);
+            showNotification(`Joining ${session.subject} session with ${session.tutor}...`);
+        }
+
+        // Reschedule session
+        function rescheduleSession(sessionId) {
+            const session = sessions.find(s => s.id === sessionId);
+            showNotification(`Reschedule request sent for ${session.subject}`);
+        }
+
+        // Open message
+        function openMessage(messageId) {
+            const message = messages.find(m => m.id === messageId);
+            showNotification(`Opening message from ${message.sender}`);
+        }
+
+        // Handle tutor applications
+        function handleApplication(appId, action) {
+            const app = applications.find(a => a.id === appId);
+            showNotification(`Application from ${app.name} ${action}ed`);
+        }
+
+        // Show notifications
+        function showNotifications() {
+            showNotification('You have 3 unread notifications');
+        }
+
+        // Show notification
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--primary);
+                color: white;
+                padding: 15px 25px;
+                border-radius: var(--radius);
+                box-shadow: var(--shadow-lg);
+                z-index: 2000;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.innerHTML = `
+                <i class="fas fa-info-circle"></i>
+                <span style="margin-left: 10px;">${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Add slide out animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Check authentication on load
+        window.onload = function() {
+            loadUserData();
+            loadSessions();
+            loadMessages();
+            loadApplications();
+        };
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const toggle = document.querySelector('.mobile-menu-toggle');
+            
+            if (window.innerWidth <= 768) {
+                if (!sidebar.contains(event.target) && !toggle.contains(event.target)) {
+                    sidebar.classList.remove('active');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
